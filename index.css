@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+:root {
+  --bg-page: #FAF8F5;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F3EFE8;
+  --text-primary: #16161A;
+  --text-secondary: #6B6862;
+  --accent-primary: #B68A42;
+  --accent-hover: #9A7232;
+  --accent-soft: #F7F0E2;
+  --border-subtle: #E8E2D8;
+  --success: #1F6E58;
+  --danger: #B43C3C;
+}
+
+@layer base {
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: "Plus Jakarta Sans", "Noto Sans Kannada", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .font-display {
+    font-family: "Cormorant Garamond", "Noto Sans Kannada", "Noto Sans Devanagari", Georgia, serif;
+  }
+}

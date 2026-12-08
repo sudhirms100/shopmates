@@ -1,0 +1,6 @@
+{
+  "name": "ShopMate AI",
+  "description": "Intelligent AI marketing assistant for retail and fashion shops with SQLite product catalog, multilingual Kannada/Hindi/English support, Gemini marketing generator, and grounded store chatbot.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

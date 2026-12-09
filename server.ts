@@ -10,7 +10,9 @@ import { GoogleGenAI, Type } from '@google/genai';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const INSTANCE_DIR = path.join(__dirname, 'instance');
+// Vercel's file system is read-only except /tmp, so the SQLite file lives there on Vercel.
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const INSTANCE_DIR = IS_VERCEL ? '/tmp/shopmate' : path.join(__dirname, 'instance');
 fs.mkdirSync(INSTANCE_DIR, { recursive: true });
 const DB_PATH = path.join(INSTANCE_DIR, 'shopmate.db');
 
@@ -106,35 +108,35 @@ function seedDemoData(): void {
       'Ethnic Wear',
       4999,
       'Handwoven mulberry silk saree in deep burgundy with antique gold zari border, tailored for weddings and festive occasions.',
-      '/src/assets/images/product_silk_saree_1796693333941.jpg',
+      '',
     ],
     [
       'Ivory Tailored Linen Blazer',
       'Western Wear',
       3299,
       'Breathable structured linen-blend blazer with brushed gold-tone buttons for effortless smart-casual elegance.',
-      '/src/assets/images/product_linen_blazer_1796693333334.jpg',
+      '',
     ],
     [
       'Champagne Pebbled Leather Tote',
       'Accessories',
       2499,
       'Minimalist pebbled vegan-leather everyday tote with spacious compartments and brushed brass hardware.',
-      '/src/assets/images/product_leather_tote_1796693331592.jpg',
+      '',
     ],
     [
       'Chanderi Embroidered Kurta Set',
       'Ethnic Wear',
       2799,
       'Lightweight festive Chanderi silk-cotton kurta paired with matching bottoms and delicate floral threadwork.',
-      '/src/assets/images/product_chanderi_kurta_1796693333209.jpg',
+      '',
     ],
     [
       'Strappy Metallic Block Heels',
       'Footwear',
       1899,
       'Cushioned champagne-gold block heels engineered for all-day comfort at evening receptions and celebrations.',
-      '/src/assets/images/product_block_heels_1796693333001.jpg',
+      '',
     ],
   ];
 
@@ -165,9 +167,10 @@ const LANGUAGE_NAMES: Record<string, string> = {
   hi: 'Hindi',
 };
 
-const GEMINI_MODEL = 'gemini-4-hydrogen';
-const TRANSCRIBE_MODEL = 'gemini-3.5-transcribe';
-const TTS_MODEL = 'gemini-3.8-flash-lite-tts';
+// Model names can be changed from environment variables without editing code.
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
+const TRANSCRIBE_MODEL = process.env.TRANSCRIBE_MODEL || 'gemini-3.5-transcribe';
+const TTS_MODEL = process.env.TTS_MODEL || 'gemini-3.8-flash-lite-tts';
 
 let cachedAi: GoogleGenAI | null = null;
 let cachedTtsAi: GoogleGenAI | null = null;
@@ -222,7 +225,7 @@ function getAllProducts(): ProductRow[] {
 }
 
 const app = express();
-app.use(express.json({ limit: '6mb' }));
+app.use(express.json({ limit: '4mb' })); // Vercel caps request bodies at 4.5 MB
 
 app.get('/api/dashboard', (_req: Request, res: Response) => {
   const products = getAllProducts();
@@ -280,7 +283,7 @@ app.post('/api/products', (req: Request, res: Response) => {
   const description = String(body.description || '').trim();
   const imageUrl =
     String(body.image_url || '').trim() ||
-    '/src/assets/images/product_silk_saree_1796693333941.jpg';
+    '';
   const language = String(body.language || 'en').trim();
   const price = Number(body.price);
 
@@ -855,7 +858,12 @@ async function startServer(): Promise<void> {
   });
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start ShopMate AI server:', err);
-  process.exit(1);
-});
+// On Vercel, api/index.ts imports this app as a serverless function, so no listen() there.
+if (!IS_VERCEL) {
+  startServer().catch((err) => {
+    console.error('Failed to start ShopMate AI server:', err);
+    process.exit(1);
+  });
+}
+
+export default app;

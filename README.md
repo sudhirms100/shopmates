@@ -1,20 +1,17 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# ShopMate AI
 
-# Run and deploy your AI Studio app
+AI marketing assistant for retail and fashion shops: product catalog (SQLite), Gemini marketing kits, a store chatbot with voice, and Kannada / Hindi / English.
 
-This contains everything you need to run your app locally.
+## Run locally
+1. `npm install`
+2. Copy `.env.example` to `.env` and set `GEMINI_API_KEY`
+3. `npm run dev` → http://localhost:3000
 
-View your app in AI Studio: https://ai.studio/apps/91963a40-08ba-4b2d-b84d-c4e7372aa4d1
+## Deploy on Vercel
+1. Import this repo at vercel.com → New Project (framework preset: **Other**; `vercel.json` sets the rest).
+2. Add environment variable `GEMINI_API_KEY`.
+3. Deploy.
 
-## Run Locally
+Optional env vars: `GEMINI_MODEL`, `TRANSCRIBE_MODEL`, `TTS_MODEL`.
 
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+> On Vercel the SQLite database lives in `/tmp`, so it resets when the server goes cold. The 5 demo products load again automatically. For permanent data, move to a hosted database (e.g. Turso or Supabase).
